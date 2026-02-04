@@ -34,11 +34,11 @@ systemctl enable nginx
 EOF
   )
 
-  network_interfaces {
-    associate_public_ip_address = true
-    security_groups             = [aws_security_group.web_sg.id]
-  }
+  vpc_security_group_ids = [
+    aws_security_group.web_sg.id
+  ]
 }
+
 
 
 # Create a Launch Template for application servers
@@ -48,18 +48,17 @@ resource "aws_launch_template" "app_server_template" {
   instance_type = "t2.micro"
 
   user_data = base64encode(<<EOF
-      #!/bin/bash
-      yum update -y
-      yum install -y httpd
-      systemctl start httpd
-      systemctl enable httpd
-      EOF
+#!/bin/bash
+yum update -y
+yum install -y httpd
+systemctl start httpd
+systemctl enable httpd
+EOF
   )
 
-  vpc_security_group_ids = [aws_security_group.app_sg.id]
-
-  network_interfaces {
-    associate_public_ip_address = false
-  }
+  vpc_security_group_ids = [
+    aws_security_group.app_sg.id
+  ]
 }
+
 

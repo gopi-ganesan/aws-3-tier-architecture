@@ -12,7 +12,7 @@ resource "aws_autoscaling_group" "web_asg" {
 
   launch_template {
     id      = aws_launch_template.web_server_template.id
-    version = "$Latest"
+    version = aws_launch_template.web_server_template.latest_version
   }
 
   target_group_arns = [
@@ -22,14 +22,16 @@ resource "aws_autoscaling_group" "web_asg" {
   health_check_type         = "ELB"
   health_check_grace_period = 300
 
-    tag {
-        key                 = "Name"
-        value               = "web-asg-instance"
-        propagate_at_launch = true
-    }
-}
+  tag {
+    key                 = "Name"
+    value               = "web-asg-instance"
+    propagate_at_launch = true
+  }
 
-# Create an Auto Scaling Group for application servers
+  depends_on = [
+    aws_lb_target_group.web_tg
+  ]
+}
 resource "aws_autoscaling_group" "app_asg" {
   name = "app-asg"
 
@@ -44,7 +46,7 @@ resource "aws_autoscaling_group" "app_asg" {
 
   launch_template {
     id      = aws_launch_template.app_server_template.id
-    version = "$Latest"
+    version = aws_launch_template.app_server_template.latest_version
   }
 
   target_group_arns = [
@@ -54,9 +56,13 @@ resource "aws_autoscaling_group" "app_asg" {
   health_check_type         = "ELB"
   health_check_grace_period = 300
 
-    tag {
-        key                 = "Name"
-        value               = "app-asg-instance"
-        propagate_at_launch = true
-    }
+  tag {
+    key                 = "Name"
+    value               = "app-asg-instance"
+    propagate_at_launch = true
+  }
+
+  depends_on = [
+    aws_lb_target_group.internal_app_tg
+  ]
 }
